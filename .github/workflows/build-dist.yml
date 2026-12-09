@@ -1,0 +1,54 @@
+name: Build Frontend Dist (Orange Pi)
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+concurrency:
+  group: build-dist-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-publish-dist:
+    name: Compilar SPA e publicar branch dist-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build SPA (VITE_API_URL=/api)
+        env:
+          VITE_API_URL: /api
+          VITE_SENTRY_DSN: ${{ vars.VITE_SENTRY_DSN || '' }}
+        run: npm run build
+
+      - name: Publish dist/ to orphan branch dist-build
+        run: |
+          set -euo pipefail
+          COMMIT_SHA="${GITHUB_SHA::8}"
+          TMP_DIR="$(mktemp -d)"
+          cp -r dist/. "$TMP_DIR/"
+          cd "$TMP_DIR"
+          git init -b dist-build
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "build(dist): SPA compilada a partir de main@${COMMIT_SHA}"
+          git remote add origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git push --force origin dist-build
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

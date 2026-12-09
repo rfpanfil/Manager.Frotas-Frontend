@@ -13,7 +13,8 @@ export default function ConfigRastreador({ colaboradorId }) {
         setCarregando(true);
         try {
             const { data } = await api.get(`/telemetria/rastreador/${colaboradorId}`);
-            const base = api.defaults.baseURL || window.location.origin;
+            const rawBase = api.defaults.baseURL || window.location.origin;
+            const base = rawBase.startsWith('/') ? `${window.location.origin}${rawBase}` : rawBase;
             setConfig({ ...data, url: `${base}/telemetria?token=${data.token}` });
         } catch (error) {
             toast.error(typeof error.response?.data?.detail === 'string' ? error.response.data.detail : 'Não foi possível carregar a configuração.');
