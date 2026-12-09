@@ -10,31 +10,32 @@
 **Manager.Frotas** é um ecossistema SaaS B2B corporativo para gestão de frotas, controle de compras, estoque e manutenção de veículos, construído com foco em escalabilidade, clean code e segurança de dados.
 
 ## 🧪 Ambiente de Demonstração
-Acesse o frontend hospedado na Vercel: **[https://manager-frotas-frontend.vercel.app](https://manager-frotas-frontend.vercel.app)**
+Acesse a aplicação em produção pela URL unificada (Cloudflare Workers com failover automático): **[https://manager-frotas.rfpanfil.workers.dev](https://manager-frotas.rfpanfil.workers.dev)**
 
 🔐 **Credenciais de Acesso (Mock):**
 - **E-mail:** `admin@demo.com`
-- **Senha:** `Demo@2026`
+- **Senha:** `Demo@admin`
 - **Acesso Rápido:** Você também pode utilizar o atalho **"Preencher com Usuário Demo"** direto na tela de Login.
 > *Nota: O banco de dados relacional sofre wipes (reset) programados para manter a integridade do portfólio.*
 
 ## 🛠️ Stack Tecnológico
 
 **Frontend**
-- **Framework:** React 18 + Vite
-- **Gestão de Estado & Fetching:** Zustand (Global State) e React Query (Caching e Stale-while-revalidate)
+- **Framework:** React 19 + Vite
+- **Gestão de Estado & Fetching:** React Context e React Query (Caching e Stale-while-revalidate)
 - **Estilização & UI:** Componentização moderna e responsiva focada em Dashboards B2B
-- **Deploy:** Vercel
+- **Entrega:** Cloudflare Workers (Edge Proxy unificado) com **Orange Pi RV (24/7)** como servidor primário e **Vercel** como backup automático (failover)
 
 **Backend**
 - **Framework:** Python + FastAPI (Alta performance e assíncrono)
 - **Banco de Dados:** PostgreSQL Serverless (Hospedado na Neon.tech)
-- **ORM & Conexão:** SQLAlchemy
-- **Segurança:** Autenticação JWT, Passlib (Bcrypt) e mitigação severa de IDOR
+- **Armazenamento de Arquivos:** Cloudinary em modo privado (entrega autenticada pelo backend)
+- **ORM & Conexão:** SQLAlchemy + Alembic
+- **Segurança:** Autenticação JWT (`PyJWT`), hashing `bcrypt`, proteção de origem na borda e mitigação severa de IDOR
 
 **DevOps & Automação de Qualidade (QA)**
 - **Testes E2E:** Playwright (Suíte completa cobrindo fluxos de CRUD e RBAC)
-- **Infraestrutura:** Render.com (API) e Vercel (Front)
+- **Infraestrutura & Alta Disponibilidade:** **Cloudflare Workers** na borda roteando **1º Orange Pi RV (Servidor Primário 24/7)** → **2º Render (API) + Vercel (Frontend)** como backup automático (failover) em caso de indisponibilidade
 - **Conteinerização:** Docker Ready
 
 ## 🏗 Arquitetura e Engenharia (Layered Architecture)
